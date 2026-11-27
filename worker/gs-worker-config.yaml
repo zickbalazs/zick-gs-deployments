@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gs-worker-cmap
+data:
+  # kv format
+  gsDatabase: gameDb_connection_string_here
+  schedDb: schedDb_connection_string_here
+  logTelemetry: http://192.168.88.7:3100/otlp/v1/logs

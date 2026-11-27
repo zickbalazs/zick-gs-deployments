@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gs-worker-deployment
+  labels:
+    app: gs-worker
+spec:
+  selector:
+    matchLabels:
+      app: gs-worker
+  template:
+    metadata:
+      name: gs-worker
+      labels:
+        app: gs-worker
+    spec:
+      containers:
+        - name: gs-worker
+          image: zickbalazs/zick-gs-worker:0.0.5
+          imagePullPolicy: IfNotPresent
+          resources:
+            limits:
+              memory: "128Mi"
+              cpu: "512m"
+          ## Metrics endpoint
+          ports:
+            - containerPort: 1100
+              protocol: TCP
+          ## Env variables for the container
+          env:
+            - name: Telemetry__LogsEndpoint
+              valueFrom:
+                configMapKeyRef:
+                  name: gs-worker-cmap
+                  key: logTelemetry
+            - name: ConnectionStrings__GameDatabase
+              valueFrom:
+                configMapKeyRef:
+                  name: gs-worker-cmap
+                  key: gsDatabase
+            - name: ConnectionStrings__SchedulerDatabase
+              valueFrom:
+                configMapKeyRef:
+                  name: gs-worker-cmap
+                  key: schedDb
+            - name: SessionProcessor__BatchLimit
+              value: "10"
+      restartPolicy: Always
